@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Instagram Hub - Hybrid Animated Bento</title>
+    <style>
+        :root {
+            --bg-main: #0b0717;
+            --card-bg: rgba(25, 20, 47, 0.65);
+            --card-border: rgba(139, 92, 246, 0.15);
+            --card-sub: rgba(36, 29, 66, 0.5);
+            --bubble-left: linear-gradient(135deg, #231b42 0%, #2d2354 100%);
+            --bubble-right: linear-gradient(135deg, #3b2675 0%, #4c3296 100%);
+            --text-main: #ffffff;
+            --text-muted: #a39bbd;
+            --accent-purple: #9061f9;
+            --accent-pink: #ff4772;
+            --neon-glow: rgba(139, 92, 246, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1a123a 0%, var(--bg-main) 70%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 0;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+            padding: 0 20px;
+        }
+
+        /* ქარდები თავიდანვე ფიქსირებულია და მაშინვე ჩანს */
+        .bento-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 36px;
+            width: 100%;
+            padding: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 5;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .bento-card:hover {
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.5), 
+                        0 0 30px var(--neon-glow),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .mock-search {
+            background: var(--card-sub);
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-section {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .bg-huge-text {
+            font-size: 42px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.015);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .main-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: -14px;
+            background: linear-gradient(120deg, #fff 40%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ================= CARD 1: ჩატის სექცია ================= */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: var(--card-sub);
+            padding: 20px 16px;
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* შიდა ელემენტები დამალულია საწყის ეტაპზე */
+        .message-bubble, .msg-system {
+            max-width: 88%;
+            padding: 14px 18px;
+            font-size: 14px;
+            line-height: 1.45;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            word-wrap: break-word;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .message-bubble strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #b392ff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .msg-left { 
+            background: var(--bubble-left); 
+            align-self: flex-start; 
+            border-radius: 6px 20px 20px 20px; 
+            border-left: 3px solid var(--accent-purple);
+        }
+        
+        .msg-right { 
+            background: var(--bubble-right); 
+            align-self: flex-end; 
+            border-radius: 20px 6px 20px 20px; 
+            border-right: 3px solid var(--accent-pink);
+        }
+
+        .msg-system {
+            background: rgba(255, 71, 114, 0.05);
+            border: 1px solid rgba(255, 71, 114, 0.15);
+            color: #ff6184;
+            max-width: 100%;
+            border-radius: 18px;
+            padding: 12px 16px;
+            font-size: 13px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* შიდა ელემენტების ანიმაცია სქროლზე (1.2s ნარნარი ტემპი) */
+        .bento-card.active .message-bubble,
+        .bento-card.active .msg-system {
+            animation: bubbleSlideUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .bento-card.active .chat-container > *:nth-child(1) { animation-delay: 0.2s; }
+        .bento-card.active .chat-container > *:nth-child(2) { animation-delay: 0.6s; }
+        .bento-card.active .chat-container > *:nth-child(3) { animation-delay: 1.0s; }
+        .bento-card.active .chat-container > *:nth-child(4) { animation-delay: 1.4s; }
+
+        /* ================= CARD 2: თაიმლაინის სექცია ================= */
+        .timeline-container {
+            position: relative;
+            padding-left: 45px; 
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            margin-top: 20px;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 16px;
+            top: 15px;
+            bottom: 15px;
+            width: 2px;
+            border-left: 2px dashed rgba(144, 97, 249, 0.25);
+            opacity: 0;
+            transition: opacity 1.0s ease;
+        }
+
+        .bento-card.active .timeline-container::before {
+            opacity: 1;
+        }
+
+        .timeline-step { 
+            position: relative; 
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .bento-card.active .timeline-step {
+            animation: stepSlideIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .bento-card.active .timeline-step.step-1 { animation-delay: 0.3s; }
+        .bento-card.active .timeline-step.step-2 { animation-delay: 0.8s; }
+        .bento-card.active .timeline-step.step-3 { animation-delay: 1.3s; }
+
+        .step-circle {
+            position: absolute;
+            left: -45px;
+            top: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            z-index: 2;
+        }
+
+        .step-1 .step-circle { background: linear-gradient(135deg, #b493ff 0%, #8b5cf6 100%); box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); }
+        .step-2 .step-circle { background: linear-gradient(135deg, #67e8f9 0%, #06b6d4 100%); box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); }
+        .step-3 .step-circle { background: linear-gradient(135deg, #ff9e7d 0%, #f97316 100%); box-shadow: 0 0 15px rgba(249, 115, 22, 0.4); }
+
+        .timeline-title { font-size: 16px; font-weight: 700; margin-bottom: 5px; color: #fff; }
+        .timeline-text { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #9061f9 0%, #6d28d9 100%);
+            color: white;
+            text-align: center;
+            padding: 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            margin-top: 30px;
+            box-shadow: 0 12px 30px rgba(109, 40, 217, 0.4);
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+        }
+        
+        .bento-card.active .action-btn {
+            animation: bubbleSlideUp 1.0s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 1.7s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(109, 40, 217, 0.55);
+        }
+        .action-btn:active { transform: translateY(1px) scale(0.99); }
+
+        .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -50%; width: 200%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            animation: shineEffect 5s infinite;
+        }
+
+        @keyframes shineEffect {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        /* ================= ჩარჩოზე მიწებებული სტიკერები ================= */
+        .sticky-badge {
+            position: absolute;
+            z-index: 10;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 12px 24px rgba(0,0,0,0.4));
+            
+            opacity: 0;
+            transform: scale(0.5);
+            will-change: transform, opacity;
+            transition: opacity 1.0s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 1.0s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bento-card.active .sticky-badge {
+            opacity: 1;
+            transform: scale(1) rotate(var(--rot));
+        }
+
+        .badge-notifications { --rot: -10deg; left: -22px; top: -20px; width: 105px; transition-delay: 0.4s; }
+        .badge-phone { --rot: 12deg; right: -25px; bottom: 45px; width: 90px; transition-delay: 0.7s; }
+        .badge-alerts { --rot: -15deg; left: -22px; top: 42%; width: 70px; transition-delay: 0.4s; }
+        .badge-cursor { --rot: -5deg; right: -12px; bottom: -12px; width: 45px; transition-delay: 0.8s; }
+
+        .bento-card.active .sticky-badge {
+            animation: badgeFloat 5s ease-in-out infinite alternate;
+            animation-delay: 1.5s;
+        }
+
+        /* ================= ანიმაციების KEYFRAMES ================= */
+        @keyframes bubbleSlideUp {
+            from { opacity: 0; transform: translateY(25px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes stepSlideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes badgeFloat {
+            0% { transform: translateY(0px) rotate(inherit); }
+            100% { transform: translateY(-6px) rotate(inherit); }
+        }
+
+        /* ================= იდეალური მობილურის ადაპტაცია ================= */
+        @media (max-width: 480px) {
+            body { padding: 30px 0; }
+            .page-wrapper { 
+                gap: 40px; 
+                padding: 0 12px; 
+            }
+            .bento-card { 
+                padding: 26px 20px; 
+                border-radius: 30px;
+                width: 100%; 
+            }
+            
+            .main-title { font-size: 22px; margin-top: -10px; }
+            .bg-huge-text { font-size: 36px; }
+            
+            .chat-container { padding: 18px 14px; gap: 12px; }
+            .message-bubble { max-width: 94%; padding: 13px 15px; font-size: 14px; }
+            
+            .timeline-container { padding-left: 32px; gap: 28px; }
+            .timeline-container::before { left: 11px; }
+            .step-circle { left: -32px; width: 26px; height: 26px; font-size: 11px; }
+            .timeline-title { font-size: 15.5px; }
+            .timeline-text { font-size: 13px; }
+            
+            .badge-notifications { left: -6px; top: -16px; width: 85px; }
+            .badge-phone { right: -8px; bottom: 35px; width: 75px; }
+            .badge-alerts { left: -8px; width: 60px; }
+            .badge-cursor { right: -4px; bottom: -4px; width: 38px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- ================= CARD 1: INFO & RULES ================= -->
+        <div class="bento-card">
+            <img class="sticky-badge badge-notifications" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='45' height='35' rx='8' fill='%23e1306c'/><circle cx='15' cy='18' r='5' fill='white'/><text x='25' y='23' fill='white' font-weight='bold' font-size='12'>99</text></svg>" alt="Likes">
+            <img class="sticky-badge badge-phone" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='150' viewBox='0 0 100 150'><rect x='10' y='10' width='80' height='130' rx='15' fill='%23b49bc6'/><rect x='15' y='15' width='70' height='120' rx='10' fill='white'/><rect x='20' y='30' width='30' height='15' rx='5' fill='%23d0bdf4'/></svg>" alt="Phone">
+
+            <div class="mock-search">
+                <span>🔍 ჯგუფის მთავარი წესები</span>
+            </div>
+
+            <div class="header-section">
+                <div class="bg-huge-text">INFO CHAT</div>
+                <div class="main-title">Insta Hub • წესები 📌</div>
+            </div>
+
+            <div class="chat-container">
+                <div class="message-bubble msg-left">
+                    <strong>💡 ლიმიტები:</strong>
+                    ჩატში დღეში იგზავნება მხოლოდ 1 აქტუალური ლინკი თითო წევრისგან, სპამის თავიდან ასაცილებლად.
+                </div>
+                <div class="message-bubble msg-right">
+                    <strong>🤝 ურთიერთდაფოლოვება:</strong>
+                    ყველა წევრი ვალდებულია ორმხრივად დააფოლოვოს ერთმანეთი და იყოს აქტიური.
+                </div>
+                <div class="message-bubble msg-left">
+                    <strong>🔥 აქტივობა:</strong>
+                    ლინკების ჩატში ჩაგდებულ ყოველ ახალ პოსტს ვულაიქებთ და ვუტოვებთ გამოხმაურებას მომენტალურად.
+                </div>
+                <div class="msg-system">
+                    🚨 Anti-Cheat: Unfollow ან წესების განზრახ დარღვევა იწვევს ჯგუფიდან მყისიერ და პერმანენტულ ბანს!
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CARD 2: STEPS ================= -->
+        <div class="bento-card">
+            <img class="sticky-badge badge-alerts" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><text x='10' y='70' fill='%23ff8da1' font-size='70' font-weight='bold'>!!!</text></svg>" alt="Alerts">
+            <img class="sticky-badge badge-cursor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 50 50'><path d='M5,5 L25,25 L15,27 L22,40 L17,42 L10,29 L5,33 Z' fill='%23ffb7c5' stroke='%23e1306c' stroke-width='2'/></svg>" alt="Cursor">
+
+            <div class="mock-search">
+                <span>🔍 როგორ მუშაობს პროცესი?</span>
+            </div>
+
+            <div class="header-section">
+                <div class="bg-huge-text">STEPS</div>
+                <div class="main-title">ეტაპები • ინსტრუქცია 🚀</div>
+            </div>
+
+            <div class="timeline-container">
+                <div class="timeline-step step-1">
+                    <div class="step-circle">?</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">შემოსვლა და ფოლოუ 📥</div>
+                        <div class="timeline-text">დაემატები გასარჩევ ჩატში, აფოლოვებ ბოტის ყველა ფოლოვინგს და უგზავნი სქრინებს ადმინისტრატორს.</div>
+                    </div>
+                </div>
+                <div class="timeline-step step-2">
+                    <div class="step-circle">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">ვერიფიკაცია 📸</div>
+                        <div class="timeline-text">ადმინები დეტალურად გადაამოწმებენ შენს მასალას და გამოგიგზავნიან მთავარი ჯგუფის აქტიურ მოწვევას.</div>
+                    </div>
+                </div>
+                <div class="timeline-step step-3">
+                    <div class="step-circle">🚀</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">აქტივობის დაწყება 🔥</div>
+                        <div class="timeline-text">ძირითად ჩატში დამატების შემდეგ ავტომატურად იწყებ ფოლოვერებისა და ლაიქების აქტიურ მომატებას.</div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="#" class="action-btn">გასაგებია, დავიწყოთ! ⚡</a>
+        </div>
+
+    </div>
+
+    <script>
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px 0px -5% 0px', 
+            threshold: 0.3 // ზუსტად 0.3-ზე (30%-ზე) დაყენებული თრიგერი
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.bento-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
