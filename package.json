@@ -1,0 +1,25 @@
+{
+  "name": "dobrev-links",
+  "version": "1.0.0",
+  "description": "Instagram Hub - Hybrid Animated Bento",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo \"Static HTML site - no build needed\"",
+    "test": "echo \"No tests specified\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DobrevLinks/DobrevLinks.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/DobrevLinks/DobrevLinks/issues"
+  },
+  "homepage": "https://github.com/DobrevLinks/DobrevLinks#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
